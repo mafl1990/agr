@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroVet — Sistema Veterinário Bovino</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a17;
+    --text2: #6b6b63;
+    --text3: #a0a098;
+    --green: #3B6D11;
+    --green-bg: #EAF3DE;
+    --green-border: #C0DD97;
+    --amber: #854F0B;
+    --amber-bg: #FAEEDA;
+    --amber-border: #FAC775;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --red-border: #F7C1C1;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --blue-border: #B5D4F4;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* LOGIN */
+  #login-screen {
+    display: flex; align-items: center; justify-content: center;
+    height: 100vh; background: var(--bg);
+  }
+  .login-wrap { text-align: center; }
+  .login-logo { font-size: 28px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .login-logo span { color: var(--green); }
+  .login-tagline { font-size: 13px; color: var(--text2); margin-bottom: 32px; }
+  .login-card {
+    background: var(--surface); border: 0.5px solid var(--border2);
+    border-radius: var(--radius-lg); padding: 28px 24px; width: 320px; text-align: left;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+  .login-card h2 { font-size: 14px; font-weight: 500; margin-bottom: 20px; color: var(--text2); }
+  .field { margin-bottom: 14px; }
+  .field label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 5px; font-weight: 500; }
+  .field input {
+    width: 100%; font-size: 13px; padding: 9px 11px;
+    border-radius: var(--radius); border: 0.5px solid var(--border2);
+    background: var(--surface2); color: var(--text); outline: none;
+    font-family: 'DM Sans', sans-serif; transition: border-color 0.15s;
+  }
+  .field input:focus { border-color: var(--text3); background: var(--surface); }
+  .login-btn {
+    width: 100%; padding: 10px; border-radius: var(--radius);
+    border: none; background: var(--text); color: var(--surface);
+    font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.15s; margin-top: 4px;
+  }
+  .login-btn:hover { opacity: 0.82; }
+  .login-err { font-size: 12px; color: var(--red); margin-top: 10px; text-align: center; display: none; }
+
+  /* APP LAYOUT */
+  #app { display: none; flex-direction: column; height: 100vh; }
+
+  #topbar {
+    padding: 10px 20px; border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface); flex-shrink: 0;
+  }
+  #topbar .tl { font-size: 14px; font-weight: 600; letter-spacing: -0.3px; }
+  #topbar .tl span { color: var(--green); }
+  #topbar .tr { display: flex; align-items: center; gap: 10px; }
+  #topbar .usr { font-size: 12px; color: var(--text2); }
+  .tb-btn {
+    font-size: 12px; padding: 5px 12px; border-radius: var(--radius);
+    border: 0.5px solid var(--border2); background: transparent; color: var(--text2);
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .tb-btn:hover { background: var(--surface2); color: var(--text); }
+  .tb-btn.primary { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .tb-btn.primary:hover { opacity: 0.82; }
+
+  #body { display: flex; flex: 1; overflow: hidden; }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 210px; min-width: 210px; border-right: 0.5px solid var(--border);
+    display: flex; flex-direction: column; background: var(--surface2);
+  }
+  #sh { padding: 12px; border-bottom: 0.5px solid var(--border); }
+  #sh h2 { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+  #alist { flex: 1; overflow-y: auto; padding: 6px; }
+  .ac {
+    padding: 9px 10px; border-radius: var(--radius); cursor: pointer;
+    margin-bottom: 2px; border: 0.5px solid transparent; transition: all 0.15s;
+  }
+  .ac:hover { background: var(--surface); border-color: var(--border); }
+  .ac.active { background: var(--surface); border-color: var(--border2); }
+  .ac .nm { font-size: 12px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .ac .inf { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .ok { background: #639922; } .warn { background: #BA7517; } .alr { background: #E24B4A; }
+  #add-btn {
+    margin: 6px; padding: 8px; border: 0.5px dashed var(--border2);
+    border-radius: var(--radius); background: transparent; color: var(--text2);
+    font-size: 12px; cursor: pointer; text-align: center; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  #add-btn:hover { background: var(--surface); color: var(--text); }
+
+  /* MAIN */
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); }
+  #mh {
+    padding: 12px 16px; border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  #mh .at { font-size: 15px; font-weight: 500; }
+  #mh .am { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .bdg { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+
+  #tabs {
+    display: flex; border-bottom: 0.5px solid var(--border);
+    padding: 0 14px; gap: 2px; flex-shrink: 0; background: var(--surface);
+  }
+  .tab {
+    font-size: 12px; padding: 8px 10px; cursor: pointer; color: var(--text2);
+    border-bottom: 2px solid transparent; margin-bottom: -0.5px;
+    transition: all 0.15s; white-space: nowrap; font-weight: 400;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  #tc { flex: 1; overflow-y: auto; }
+  .tp { display: none; height: 100%; }
+  .tp.show { display: flex; flex-direction: column; }
+
+  /* CHAT */
+  #msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 86%; padding: 10px 13px; font-size: 13px; line-height: 1.6; }
+  .msg.u {
+    align-self: flex-end; background: var(--surface2); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
+  }
+  .msg.a {
+    align-self: flex-start; background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
+  }
+  .msg.a .lbl { font-size: 10px; color: var(--text3); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .typing { display: flex; gap: 4px; padding: 12px; align-self: flex-start; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); animation: bounce 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 14px 10px; }
+  .chip {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    border: 0.5px solid var(--border2); background: transparent; color: var(--text2);
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .chip:hover { background: var(--surface2); color: var(--text); }
+
+  #iarea { padding: 10px 14px; border-top: 0.5px solid var(--border); display: flex; gap: 8px; flex-shrink: 0; }
+  #iarea input {
+    flex: 1; font-size: 13px; padding: 9px 11px; border-radius: var(--radius);
+    border: 0.5px solid var(--border2); background: var(--surface2); color: var(--text);
+    outline: none; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  #iarea input:focus { border-color: var(--text3); background: var(--surface); }
+  #sbtn {
+    padding: 9px 16px; border-radius: var(--radius); border: 0.5px solid var(--border2);
+    background: var(--text); color: var(--surface); font-size: 12px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s;
+  }
+  #sbtn:hover { opacity: 0.8; }
+
+  /* PANELS */
+  .panel { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .section-title { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: -4px; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metric { padding: 12px; background: var(--surface2); border-radius: var(--radius); }
+  .metric .ml { font-size: 11px; color: var(--text2); }
+  .metric .mv { font-size: 22px; font-weight: 500; color: var(--text); margin-top: 3px; line-height: 1; }
+  .metric .mv span { font-size: 13px; font-weight: 400; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .form-field label { font-size: 11px; color: var(--text2); display: block; margin-bottom: 4px; font-weight: 500; }
+  .form-field input, .form-field select {
+    width: 100%; font-size: 12px; padding: 7px 9px; border-radius: var(--radius);
+    border: 0.5px solid var(--border2); background: var(--surface2); color: var(--text);
+    outline: none; font-family: 'DM Sans', sans-serif;
+  }
+  .form-field input:focus, .form-field select:focus { border-color: var(--text3); background: var(--surface); }
+  .save-btn {
+    align-self: flex-start; padding: 8px 16px; border-radius: var(--radius);
+    border: 0.5px solid var(--border2); background: var(--surface2); color: var(--text);
+    font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .save-btn:hover { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .success-msg { font-size: 12px; color: var(--green); display: none; align-self: center; }
+
+  /* HISTORY */
+  .hist-item { padding: 10px 12px; border: 0.5px solid var(--border); border-radius: var(--radius); }
+  .hi-date { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .hi-title { font-size: 13px; font-weight: 500; margin-top: 3px; }
+  .hi-desc { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+  .tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 20px; margin-top: 6px; font-weight: 500; }
+  .tag-ok { background: var(--green-bg); color: var(--green); }
+  .tag-warn { background: var(--amber-bg); color: var(--amber); }
+  .tag-alert { background: var(--red-bg); color: var(--red); }
+
+  /* VACINAS */
+  .vac-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .vac-table th { font-size: 11px; font-weight: 600; color: var(--text2); text-align: left; padding: 6px 8px; border-bottom: 0.5px solid var(--border2); text-transform: uppercase; letter-spacing: 0.4px; }
+  .vac-table td { padding: 8px 8px; border-bottom: 0.5px solid var(--border); color: var(--text); vertical-align: middle; }
+  .vac-table tr:last-child td { border-bottom: none; }
+
+  /* ALERTAS */
+  .alert-item { padding: 10px 12px; border-radius: var(--radius); border: 0.5px solid; display: flex; gap: 10px; align-items: flex-start; }
+  .alert-item.awarn { border-color: var(--amber-border); background: var(--amber-bg); }
+  .alert-item.ainfo { border-color: var(--blue-border); background: var(--blue-bg); }
+  .alert-item.aalert { border-color: var(--red-border); background: var(--red-bg); }
+  .ai-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; margin-top: 1px; font-weight: 600; }
+  .awarn .ai-icon { background: var(--amber); color: #fff; }
+  .ainfo .ai-icon { background: var(--blue); color: #fff; }
+  .aalert .ai-icon { background: var(--red); color: #fff; }
+  .ai-title { font-size: 12px; font-weight: 600; }
+  .ai-desc { font-size: 11px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    z-index: 100; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface); border: 0.5px solid var(--border2);
+    border-radius: var(--radius-lg); padding: 24px; width: 380px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .modal h3 { font-size: 14px; font-weight: 600; margin-bottom: 18px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end; }
+  .btn-cancel { padding: 8px 14px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: transparent; color: var(--text2); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .btn-ok { padding: 8px 14px; border-radius: var(--radius); border: none; background: var(--text); color: var(--surface); font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-logo">Agro<span>Vet</span></div>
+    <div class="login-tagline">Sistema de diagnóstico veterinário bovino</div>
+    <div class="login-card">
+      <h2>Acesse sua conta</h2>
+      <div class="field"><label>Usuário</label><input type="text" id="lu" placeholder="root" autocomplete="username" /></div>
+      <div class="field"><label>Senha</label><input type="password" id="lp" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+      <button class="login-btn" onclick="doLogin()">Entrar</button>
+      <div class="login-err" id="lerr">Usuário ou senha incorretos</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="topbar">
+    <div class="tl">Agro<span>Vet</span></div>
+    <div class="tr">
+      <span class="usr" id="usr-label"></span>
+      <button class="tb-btn primary" onclick="exportReport()">↓ Exportar relatório</button>
+      <button class="tb-btn" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+  <div id="body">
+    <div id="sidebar">
+      <div id="sh"><h2>Rebanho</h2></div>
+      <div id="alist"></div>
+      <button id="add-btn" onclick="showAddModal()">+ Adicionar animal</button>
+    </div>
+    <div id="main">
+      <div id="mh">
+        <div>
+          <div class="at" id="sel-name">Selecione um animal</div>
+          <div class="am" id="sel-meta">—</div>
+        </div>
+        <span class="bdg" id="sel-status" style="background:var(--surface2);color:var(--text2)">nenhum</span>
+      </div>
+      <div id="tabs">
+        <div class="tab active" onclick="switchTab('chat')">Diagnóstico IA</div>
+        <div class="tab" onclick="switchTab('dados')">Dados & Peso</div>
+        <div class="tab" onclick="switchTab('vac')">Vacinação</div>
+        <div class="tab" onclick="switchTab('hist')">Histórico</div>
+        <div class="tab" onclick="switchTab('alerts')">Alertas</div>
+      </div>
+      <div id="tc">
+        <!-- CHAT -->
+        <div class="tp show" id="tp-chat">
+          <div id="msgs">
+            <div class="msg a"><div class="lbl">Agente Veterinário IA</div>Bem-vindo ao AgroVet! Selecione um animal no painel esquerdo e descreva os sintomas para iniciar o diagnóstico. Posso ajudar a identificar doenças, recomendar tratamentos e registrar o histórico clínico.</div>
+          </div>
+          <div class="chips">
+            <button class="chip" onclick="useChip(this)">Vaca não está comendo</button>
+            <button class="chip" onclick="useChip(this)">Mastite suspeita</button>
+            <button class="chip" onclick="useChip(this)">Febre alta observada</button>
+            <button class="chip" onclick="useChip(this)">Coxeira no membro traseiro</button>
+            <button class="chip" onclick="useChip(this)">Queda na produção de leite</button>
+            <button class="chip" onclick="useChip(this)">Diarreia persistente</button>
+          </div>
+          <div id="iarea">
+            <input type="text" id="ci" placeholder="Descreva os sintomas do animal..." onkeydown="if(event.key==='Enter')sendMsg()" />
+            <button id="sbtn" onclick="sendMsg()">Enviar</button>
+          </div>
+        </div>
+
+        <!-- DADOS -->
+        <div class="tp" id="tp-dados">
+          <div class="panel">
+            <div class="section-title">Indicadores atuais</div>
+            <div class="metrics" id="metrics-box"></div>
+            <div class="section-title">Atualizar dados</div>
+            <div class="form-row">
+              <div class="form-field"><label>Peso atual (kg)</label><input type="number" id="f-peso" /></div>
+              <div class="form-field"><label>Temperatura (°C)</label><input type="number" id="f-temp" step="0.1" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Produção de leite (L/dia)</label><input type="number" id="f-leite" step="0.1" /></div>
+              <div class="form-field"><label>Condição corporal (1–5)</label><input type="number" id="f-cc" min="1" max="5" step="0.5" /></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <button class="save-btn" onclick="saveDados()">Salvar dados</button>
+              <span class="success-msg" id="dados-ok">✓ Salvo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- VACINAÇÃO -->
+        <div class="tp" id="tp-vac">
+          <div class="panel">
+            <div class="section-title">Registrar vacina</div>
+            <div class="form-row">
+              <div class="form-field"><label>Vacina</label>
+                <select id="v-tipo">
+                  <option>Febre Aftosa</option><option>Brucelose</option><option>Raiva</option>
+                  <option>IBR/BVD</option><option>Clostridiose</option><option>Leptospirose</option>
+                  <option>Carbúnculo Sintomático</option><option>Outras</option>
+                </select>
+              </div>
+              <div class="form-field"><label>Data de aplicação</label><input type="date" id="v-data" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Próxima dose</label><input type="date" id="v-prox" /></div>
+              <div class="form-field"><label>Lote do produto</label><input type="text" id="v-lote" placeholder="ex: LOT2024A" /></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <button class="save-btn" onclick="saveVac()">Registrar vacina</button>
+              <span class="success-msg" id="vac-ok">✓ Registrado</span>
+            </div>
+            <div class="section-title" style="margin-top:4px">Histórico de vacinas</div>
+            <table class="vac-table">
+              <thead><tr><th>Vacina</th><th>Aplicação</th><th>Próxima dose</th><th>Lote</th></tr></thead>
+              <tbody id="vac-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- HISTÓRICO -->
+        <div class="tp" id="tp-hist">
+          <div class="panel" id="hist-content"></div>
+        </div>
+
+        <!-- ALERTAS -->
+        <div class="tp" id="tp-alerts">
+          <div class="panel" id="alerts-panel">
+            <div class="alert-item awarn"><div class="ai-icon">!</div><div><div class="ai-title">Vacinação vencendo</div><div class="ai-desc">Bessie #A12 — Febre Aftosa vence em 5 dias</div></div></div>
+            <div class="alert-item awarn"><div class="ai-icon">!</div><div><div class="ai-title">Peso abaixo do esperado</div><div class="ai-desc">Mimosa #B07 — 380kg, esperado 420kg para a idade</div></div></div>
+            <div class="alert-item ainfo"><div class="ai-icon">i</div><div><div class="ai-title">Período de gestação</div><div class="ai-desc">Estrela #C03 — parto estimado em 18 dias</div></div></div>
+            <div class="alert-item ainfo"><div class="ai-icon">i</div><div><div class="ai-title">Revisão de rotina</div><div class="ai-desc">Lote B — vermifugação programada para próxima semana</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADICIONAR ANIMAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h3>Adicionar animal</h3>
+    <div class="form-row">
+      <div class="form-field"><label>Nome</label><input type="text" id="m-nome" placeholder="ex: Boneca" /></div>
+      <div class="form-field"><label>Identificação</label><input type="text" id="m-tag" placeholder="ex: #D01" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Raça</label>
+        <select id="m-raca">
+          <option>Nelore</option><option>Gir Leiteiro</option><option>Holandesa</option>
+          <option>Girolando</option><option>Angus</option><option>Brahman</option><option>Outra</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Idade</label><input type="text" id="m-idade" placeholder="ex: 3 anos" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-field"><label>Peso (kg)</label><input type="number" id="m-peso" placeholder="ex: 420" /></div>
+      <div class="form-field"><label>Sexo</label>
+        <select id="m-sexo"><option>Fêmea</option><option>Macho</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-ok" onclick="confirmAddAnimal()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS = { root: 'admin13579' };
+let currentUser = null;
+let sel = null;
+
+const animals = [
+  { id:1, name:'Bessie', tag:'#A12', breed:'Nelore', age:'4 anos', sexo:'Fêmea', peso:480, temp:38.5, leite:14, cc:3.5, status:'warn', statusLabel:'Atenção',
+    history:[{date:'12/03/2026',title:'Consulta geral',desc:'Queda na produção de leite. Suplementação mineral recomendada.',tag:'warn'},{date:'01/02/2026',title:'Vacinação',desc:'Febre Aftosa aplicada.',tag:'ok'}],
+    vacinas:[{tipo:'Febre Aftosa',data:'01/02/2026',prox:'22/03/2026',lote:'LOT24FA'}] },
+  { id:2, name:'Mimosa', tag:'#B07', breed:'Gir Leiteiro', age:'3 anos', sexo:'Fêmea', peso:380, temp:39.2, leite:18, cc:2.5, status:'alr', statusLabel:'Crítico',
+    history:[{date:'10/03/2026',title:'Mastite',desc:'Diagnóstico subclínico. Antibiótico intramamário iniciado.',tag:'alert'},{date:'20/01/2026',title:'Parto',desc:'Normal, sem intercorrências.',tag:'ok'}],
+    vacinas:[{tipo:'Brucelose',data:'15/01/2026',prox:'15/01/2027',lote:'BRU2025'}] },
+  { id:3, name:'Estrela', tag:'#C03', breed:'Holandesa', age:'5 anos', sexo:'Fêmea', peso:550, temp:38.3, leite:22, cc:4.0, status:'ok', statusLabel:'Saudável',
+    history:[{date:'05/03/2026',title:'Pré-natal',desc:'Feto em posição normal. Parto estimado 05/04/2026.',tag:'ok'}],
+    vacinas:[{tipo:'IBR/BVD',data:'10/02/2026',prox:'10/02/2027',lote:'IBRVBD26'}] },
+];
+
+// LOGIN
+function doLogin() {
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value;
+  if (USERS[u] && USERS[u] === p) {
+    currentUser = u;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('usr-label').textContent = 'Usuário: ' + u;
+    renderList(); selectAnimal(1);
+  } else {
+    const e = document.getElementById('lerr');
+    e.style.display = 'block';
+    setTimeout(() => e.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  currentUser = null; sel = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('lu').value = '';
+  document.getElementById('lp').value = '';
+}
+
+// RENDER LIST
+function renderList() {
+  document.getElementById('alist').innerHTML = animals.map(a => `
+    <div class="ac${sel && sel.id === a.id ? ' active' : ''}" onclick="selectAnimal(${a.id})">
+      <div class="nm"><span class="dot ${a.status}"></span>${a.name} <span style="color:var(--text3);font-weight:400">${a.tag}</span></div>
+      <div class="inf">${a.breed} · ${a.sexo}</div>
+    </div>`).join('');
+}
+
+function selectAnimal(id) {
+  sel = animals.find(a => a.id === id);
+  renderList();
+  document.getElementById('sel-name').textContent = sel.name + ' ' + sel.tag;
+  document.getElementById('sel-meta').textContent = sel.breed + ' · ' + sel.age + ' · ' + sel.peso + 'kg · ' + sel.sexo;
+  const bdg = document.getElementById('sel-status');
+  const map = { ok:'background:var(--green-bg);color:var(--green);border:0.5px solid var(--green-border)', warn:'background:var(--amber-bg);color:var(--amber);border:0.5px solid var(--amber-border)', alr:'background:var(--red-bg);color:var(--red);border:0.5px solid var(--red-border)' };
+  bdg.style.cssText = map[sel.status]; bdg.textContent = sel.statusLabel;
+  renderMetrics(); renderVacTable(); renderHist();
+  document.getElementById('f-peso').value = sel.peso;
+  document.getElementById('f-temp').value = sel.temp;
+  document.getElementById('f-leite').value = sel.leite;
+  document.getElementById('f-cc').value = sel.cc;
+  document.getElementById('ci').placeholder = 'Descreva os sintomas de ' + sel.name + '...';
+}
+
+function renderMetrics() {
+  if (!sel) return;
+  const tempColor = sel.temp > 39.5 ? 'color:var(--red)' : sel.temp > 39 ? 'color:var(--amber)' : 'color:var(--text)';
+  document.getElementById('metrics-box').innerHTML = `
+    <div class="metric"><div class="ml">Peso</div><div class="mv">${sel.peso}<span> kg</span></div></div>
+    <div class="metric"><div class="ml">Temperatura</div><div class="mv" style="${tempColor}">${sel.temp}<span> °C</span></div></div>
+    <div class="metric"><div class="ml">Produção de leite</div><div class="mv">${sel.leite}<span> L/dia</span></div></div>
+    <div class="metric"><div class="ml">Condição corporal</div><div class="mv">${sel.cc}<span> / 5</span></div></div>`;
+}
+
+function saveDados() {
+  if (!sel) return;
+  sel.peso = parseFloat(document.getElementById('f-peso').value) || sel.peso;
+  sel.temp = parseFloat(document.getElementById('f-temp').value) || sel.temp;
+  sel.leite = parseFloat(document.getElementById('f-leite').value) || sel.leite;
+  sel.cc = parseFloat(document.getElementById('f-cc').value) || sel.cc;
+  sel.history.unshift({ date: new Date().toLocaleDateString('pt-BR'), title: 'Dados atualizados', desc: `Peso: ${sel.peso}kg | Temp: ${sel.temp}°C | Leite: ${sel.leite}L/dia | CC: ${sel.cc}`, tag: 'ok' });
+  renderMetrics(); renderHist();
+  document.getElementById('sel-meta').textContent = sel.breed + ' · ' + sel.age + ' · ' + sel.peso + 'kg · ' + sel.sexo;
+  const ok = document.getElementById('dados-ok'); ok.style.display = 'block';
+  setTimeout(() => ok.style.display = 'none', 2000);
+}
+
+function saveVac() {
+  if (!sel) { alert('Selecione um animal primeiro.'); return; }
+  const tipo = document.getElementById('v-tipo').value;
+  const data = document.getElementById('v-data').value;
+  const prox = document.getElementById('v-prox').value;
+  const lote = document.getElementById('v-lote').value;
+  if (!data) { alert('Informe a data de aplicação.'); return; }
+  const fmt = d => d ? new Date(d + 'T12:00').toLocaleDateString('pt-BR') : '—';
+  sel.vacinas.unshift({ tipo, data: fmt(data), prox: fmt(prox), lote: lote || '—' });
+  sel.history.unshift({ date: new Date().toLocaleDateString('pt-BR'), title: 'Vacinação registrada', desc: `${tipo} — Lote: ${lote || '—'}`, tag: 'ok' });
+  renderVacTable(); renderHist();
+  document.getElementById('v-data').value = '';
+  document.getElementById('v-prox').value = '';
+  document.getElementById('v-lote').value = '';
+  const ok = document.getElementById('vac-ok'); ok.style.display = 'block';
+  setTimeout(() => ok.style.display = 'none', 2000);
+}
+
+function renderVacTable() {
+  if (!sel) return;
+  document.getElementById('vac-tbody').innerHTML = sel.vacinas.length
+    ? sel.vacinas.map(v => `<tr><td>${v.tipo}</td><td>${v.data}</td><td>${v.prox}</td><td style="font-family:'DM Mono',monospace;font-size:11px">${v.lote}</td></tr>`).join('')
+    : '<tr><td colspan="4" style="color:var(--text3);font-size:11px;padding:12px 8px">Nenhuma vacina registrada</td></tr>';
+}
+
+function renderHist() {
+  if (!sel) return;
+  document.getElementById('hist-content').innerHTML = sel.history.length
+    ? sel.history.map(h => `
+      <div class="hist-item">
+        <div class="hi-date">${h.date}</div>
+        <div class="hi-title">${h.title}</div>
+        <div class="hi-desc">${h.desc}</div>
+        <span class="tag tag-${h.tag === 'ok' ? 'ok' : h.tag === 'warn' ? 'warn' : 'alert'}">${h.tag === 'ok' ? 'Normal' : h.tag === 'warn' ? 'Atenção' : 'Crítico'}</span>
+      </div>`).join('')
+    : '<p style="font-size:12px;color:var(--text3)">Nenhum registro ainda.</p>';
+}
+
+function switchTab(t) {
+  const tabs = ['chat', 'dados', 'vac', 'hist', 'alerts'];
+  document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', tabs[i] === t));
+  document.querySelectorAll('.tp').forEach(el => el.classList.remove('show'));
+  document.getElementById('tp-' + t).classList.add('show');
+}
+
+function useChip(el) { document.getElementById('ci').value = el.textContent; sendMsg(); }
+
+async function sendMsg() {
+  const inp = document.getElementById('ci');
+  const txt = inp.value.trim(); if (!txt) return; inp.value = '';
+  const msgs = document.getElementById('msgs');
+  msgs.innerHTML += `<div class="msg u">${txt}</div>`;
+  const t = document.createElement('div'); t.className = 'typing';
+  t.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(t); msgs.scrollTop = msgs.scrollHeight;
+
+  const ac = sel ? `Animal: ${sel.name} ${sel.tag}, raça ${sel.breed}, ${sel.sexo}, idade ${sel.age}, peso ${sel.peso}kg, temperatura ${sel.temp}°C, produção de leite ${sel.leite}L/dia, condição corporal ${sel.cc}/5. ` : '';
+  const hc = sel && sel.history.length ? `Histórico: ${sel.history.slice(0, 3).map(h => h.title + ': ' + h.desc).join('; ')}. ` : '';
+  const vc = sel && sel.vacinas.length ? `Vacinas: ${sel.vacinas.map(v => v.tipo + ' em ' + v.data).join('; ')}. ` : '';
+  const sys = `Você é um agente veterinário especialista em bovinos. Responda em português brasileiro de forma clara e prática. ${ac}${hc}${vc}Ao identificar doenças, liste: sintomas esperados, diagnóstico provável, tratamento recomendado (medicamentos, doses se possível) e se precisa de veterinário presencial urgente. Seja direto e profissional. Máximo 220 palavras.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: sys, messages: [{ role: 'user', content: txt }] })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Erro ao obter resposta.';
+    t.remove();
+    msgs.innerHTML += `<div class="msg a"><div class="lbl">Agente Veterinário IA</div>${reply.replace(/\n/g, '<br>')}</div>`;
+    if (sel) { sel.history.unshift({ date: new Date().toLocaleDateString('pt-BR'), title: 'Diagnóstico IA', desc: txt.slice(0, 90) + (txt.length > 90 ? '...' : ''), tag: 'warn' }); renderHist(); }
+  } catch (e) {
+    t.remove();
+    msgs.innerHTML += `<div class="msg a"><div class="lbl">Agente Veterinário IA</div>Erro de conexão. Verifique sua internet e tente novamente.</div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// MODAL
+function showAddModal() { document.getElementById('add-modal').classList.add('show'); }
+function closeModal() { document.getElementById('add-modal').classList.remove('show'); }
+function confirmAddAnimal() {
+  const name = document.getElementById('m-nome').value.trim();
+  if (!name) { alert('Informe o nome do animal.'); return; }
+  const tag = document.getElementById('m-tag').value.trim() || '#' + String(Math.floor(Math.random() * 900) + 100);
+  animals.push({
+    id: Date.now(), name, tag,
+    breed: document.getElementById('m-raca').value,
+    age: document.getElementById('m-idade').value || '—',
+    sexo: document.getElementById('m-sexo').value,
+    peso: parseFloat(document.getElementById('m-peso').value) || 0,
+    temp: 38.5, leite: 0, cc: 3,
+    status: 'ok', statusLabel: 'Saudável',
+    history: [{ date: new Date().toLocaleDateString('pt-BR'), title: 'Cadastro', desc: 'Animal cadastrado no sistema.', tag: 'ok' }],
+    vacinas: []
+  });
+  closeModal();
+  ['m-nome','m-tag','m-idade','m-peso'].forEach(id => document.getElementById(id).value = '');
+  renderList();
+  selectAnimal(animals[animals.length - 1].id);
+}
+
+// EXPORT
+function exportReport() {
+  const lines = [
+    'RELATÓRIO DO REBANHO — AGROVET',
+    'Gerado em: ' + new Date().toLocaleString('pt-BR'),
+    'Usuário: ' + currentUser,
+    '','='.repeat(55),''
+  ];
+  animals.forEach(a => {
+    lines.push(`ANIMAL: ${a.name} ${a.tag}`);
+    lines.push(`Raça: ${a.breed} | Sexo: ${a.sexo} | Idade: ${a.age} | Status: ${a.statusLabel}`);
+    lines.push(`Peso: ${a.peso}kg | Temperatura: ${a.temp}°C | Leite: ${a.leite}L/dia | CC: ${a.cc}/5`);
+    lines.push('');
+    if (a.vacinas.length) {
+      lines.push('VACINAS:');
+      a.vacinas.forEach(v => lines.push(`  ${v.tipo} — Aplicação: ${v.data} | Próxima: ${v.prox} | Lote: ${v.lote}`));
+      lines.push('');
+    }
+    if (a.history.length) {
+      lines.push('HISTÓRICO CLÍNICO:');
+      a.history.forEach(h => lines.push(`  [${h.date}] ${h.title}: ${h.desc}`));
+      lines.push('');
+    }
+    lines.push('-'.repeat(55), '');
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = 'relatorio_agrovet_' + new Date().toISOString().slice(0,10) + '.txt';
+  link.click(); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
